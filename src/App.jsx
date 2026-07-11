@@ -26,28 +26,24 @@ import "./App.css";
 
 const COUNTDOWN_TIME = 5;
 
-const fadeInFromLeftAnimation = {
-  initial: { x: -200, opacity: 0 },
-  animate: { x: 0, opacity: 1 },
-  transition: {
-    type: "spring",
-    stiffness: 100,
-    damping: 15,
-    duration: 0.5,
-    delay: 0.5,
-  },
-};
+const createFadeInAnimation = (direction = "from-left") => {
+  // This would be better with TS
+  const initialXMap = {
+    "from-left": -200,
+    "from-right": 200,
+  };
 
-const fadeInFromRightAnimation = {
-  initial: { x: 200, opacity: 0 },
-  animate: { x: 0, opacity: 1 },
-  transition: {
-    type: "spring",
-    stiffness: 100,
-    damping: 15,
-    duration: 0.5,
-    delay: 0.5,
-  },
+  return {
+    initial: { x: initialXMap[direction], opacity: 0 },
+    animate: { x: 0, opacity: 1 },
+    transition: {
+      type: "spring",
+      stiffness: 100,
+      damping: 15,
+      duration: 0.5,
+      delay: 0.5,
+    },
+  };
 };
 
 const createProgressBarAnimation = (duration) => ({
@@ -156,8 +152,10 @@ export default function App() {
 
   return (
     <div className="App">
-      <motion.h1 {...fadeInFromLeftAnimation}>Search input...</motion.h1>
-      <motion.div className="content" {...fadeInFromRightAnimation}>
+      <motion.h1 {...createFadeInAnimation("from-left")}>
+        Search input...
+      </motion.h1>
+      <motion.div className="content" {...createFadeInAnimation("from-right")}>
         <div className="search-input-wrapper">
           <input
             className="search-input"
