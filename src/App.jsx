@@ -127,8 +127,8 @@ export default function App() {
 
   const timeLeftColor = useMemo(() => {
     if (countdown === 1) return "#FF0000";
-    if (countdown <= 3) return "#ff8c00";
-    return "#00ff00";
+    if (countdown <= 3) return "#FF8C00";
+    return "#00FF00";
   }, [countdown]);
 
   const countdownOpacity = useMemo(() => {
