@@ -1,5 +1,6 @@
 import { useCallback, useState, useRef, useMemo, useEffect } from "react";
 import debounce from "lodash.debounce";
+import { motion } from "motion/react";
 
 // const fn = debounce(callback, timeout);
 // https://lodash.com/docs/4.17.11#debounce
@@ -25,12 +26,48 @@ import "./App.css";
 
 const COUNTDOWN_TIME = 5;
 
+const fadeInFromLeftAnimation = {
+  initial: { x: -200, opacity: 0 },
+  animate: { x: 0, opacity: 1 },
+  transition: {
+    type: "spring",
+    stiffness: 100,
+    damping: 15,
+    duration: 0.5,
+    delay: 0.5,
+  },
+};
+
+const fadeInFromRightAnimation = {
+  initial: { x: 200, opacity: 0 },
+  animate: { x: 0, opacity: 1 },
+  transition: {
+    type: "spring",
+    stiffness: 100,
+    damping: 15,
+    duration: 0.5,
+    delay: 0.5,
+  },
+};
+
+const createProgressBarAnimation = (duration) => ({
+  initial: { width: "100%" },
+  animate: {
+    width: 0,
+  },
+  transition: {
+    duration: duration,
+    ease: "linear",
+  },
+});
+
 export default function App() {
   const [inputValue, setInputValue] = useState("");
   const [countdown, setCountdown] = useState(null);
   const inputRef = useRef();
   const timerRef = useRef();
   const timerExpiresAtRef = useRef(null);
+  const [progressKey, setProgressKey] = useState(0);
 
   const resetTimer = useCallback(() => {
     setCountdown(null);
@@ -45,6 +82,7 @@ export default function App() {
   const clearSearch = useCallback(() => {
     resetValue();
     resetTimer();
+    setProgressKey((prev) => prev + 1);
   }, [resetTimer, resetValue]);
 
   const updateTimerCountdown = useCallback(() => {
@@ -64,6 +102,7 @@ export default function App() {
     updateTimerCountdown();
     const timerId = setInterval(updateTimerCountdown, 1000);
     timerRef.current = timerId;
+    setProgressKey((prev) => prev + 1);
   }, [resetTimer, updateTimerCountdown]);
 
   const handleInputChange = useCallback(
@@ -90,6 +129,24 @@ export default function App() {
     [debouncedHandleInputChange, resetTimer],
   );
 
+  const timeLeftColor = useMemo(() => {
+    if (countdown === 1) return "#FF0000";
+    if (countdown <= 3) return "#ff8c00";
+    return "#00ff00";
+  }, [countdown]);
+
+  const countdownOpacity = useMemo(() => {
+    return countdown === null ? 0 : 1;
+  }, [countdown]);
+
+  const countdownStyle = useMemo(
+    () => ({
+      opacity: countdownOpacity,
+      color: timeLeftColor,
+    }),
+    [timeLeftColor, countdownOpacity],
+  );
+
   useEffect(() => {
     return () => {
       clearInterval(timerRef.current);
@@ -99,25 +156,28 @@ export default function App() {
 
   return (
     <div className="App">
-      <h1>Search input...</h1>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <input ref={inputRef} onChange={onInputChange} />
-        <h3
-          style={{
-            fontVariantNumeric: "tabular-nums",
-            opacity: countdown === null ? 0 : 1,
-          }}
-        >
-          {countdown !== null ? countdown : "0"}
-        </h3>
-      </div>
+      <motion.h1 {...fadeInFromLeftAnimation}>Search input...</motion.h1>
+      <motion.div className="content" {...fadeInFromRightAnimation}>
+        <div className="search-input-wrapper">
+          <input
+            className="search-input"
+            ref={inputRef}
+            onChange={onInputChange}
+          />
+          <motion.div
+            key={progressKey}
+            className="progress"
+            style={{
+              opacity: countdown === null ? 0 : 1,
+              backgroundColor: timeLeftColor,
+            }}
+            {...createProgressBarAnimation(COUNTDOWN_TIME)}
+          />
+        </div>
+        <span className="countdown" style={countdownStyle}>
+          {countdown !== null ? countdown : "0"}...
+        </span>
+      </motion.div>
       <h3>{inputValue}</h3>
     </div>
   );
