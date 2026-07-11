@@ -27,13 +27,13 @@ const COUNTDOWN_TIME = 5;
 
 export default function App() {
   const [inputValue, setInputValue] = useState("");
-  const [countdown, setCountdown] = useState(COUNTDOWN_TIME);
+  const [countdown, setCountdown] = useState(null);
   const inputRef = useRef();
   const timerRef = useRef();
   const timerExpiresAtRef = useRef(null);
 
   const resetTimer = useCallback(() => {
-    setCountdown(COUNTDOWN_TIME);
+    setCountdown(null);
     clearInterval(timerRef.current);
   }, []);
 
@@ -109,7 +109,14 @@ export default function App() {
         }}
       >
         <input ref={inputRef} onChange={onInputChange} />
-        <h3 style={{ fontVariantNumeric: "tabular-nums" }}>{countdown}</h3>
+        <h3
+          style={{
+            fontVariantNumeric: "tabular-nums",
+            opacity: countdown === null ? 0 : 1,
+          }}
+        >
+          {countdown !== null ? countdown : "0"}
+        </h3>
       </div>
       <h3>{inputValue}</h3>
     </div>
