@@ -1,6 +1,6 @@
 import { useCallback, useState, useRef, useMemo, useEffect } from "react";
 import debounce from "lodash.debounce";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 
 // const fn = debounce(callback, timeout);
 // https://lodash.com/docs/4.17.11#debounce
@@ -56,6 +56,18 @@ const createProgressBarAnimation = (duration) => ({
     ease: "linear",
   },
 });
+
+const inputValueAnimation = {
+  initial: { scale: 0.5, opacity: 0 },
+  animate: { scale: 1, opacity: 1 },
+  exit: { scale: 0.5, opacity: 0 },
+  transition: {
+    type: "spring",
+    stiffness: 100,
+    damping: 15,
+    duration: 0.5,
+  },
+};
 
 export default function App() {
   const [inputValue, setInputValue] = useState("");
@@ -176,7 +188,19 @@ export default function App() {
           {countdown !== null ? countdown : "0"}...
         </span>
       </motion.div>
-      <h3>{inputValue}</h3>
+      <AnimatePresence mode="wait">
+        {inputValue && (
+          <motion.h3
+            layout="position"
+            style={{
+              display: "inline-block",
+            }}
+            {...inputValueAnimation}
+          >
+            {inputValue}
+          </motion.h3>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
